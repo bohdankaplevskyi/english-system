@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>English — Intensive Learning System</title>
   <style>
     :root {
@@ -28,6 +28,7 @@
 
     html, body {
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
     }
 
@@ -1218,6 +1219,198 @@
       45% { width: 58%; }
       100% { width: 100%; }
     }
+
+    /* Touch & Mobile Responsiveness */
+    @media (hover: none) {
+      .dropdown:hover .dropdown-menu-wrap {
+        display: none;
+      }
+      .dropdown.open .dropdown-menu-wrap {
+        display: block;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .week-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .day-col {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+
+      .top-row {
+        gap: 8px;
+      }
+
+      .brand {
+        gap: 8px;
+      }
+
+      .brand h1 {
+        font-size: 14.5px;
+      }
+
+      .badge-level {
+        font-size: 10.5px;
+        padding: 2px 8px;
+      }
+
+      nav.top-menu {
+        width: 100%;
+        gap: 6px;
+      }
+
+      .btn {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+
+      .dropdown-menu-wrap {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        top: 96px;
+        padding-top: 0;
+      }
+
+      .dropdown-menu {
+        min-width: 0;
+        max-width: none;
+        width: 100%;
+      }
+
+      .menu-item {
+        padding: 10px 12px;
+        font-size: 13.5px;
+      }
+
+      .workspace {
+        padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .scenario-banner {
+        left: 8px;
+        right: 8px;
+        top: 8px;
+        transform: none;
+        max-width: none;
+        font-size: 12px;
+        padding: 8px 10px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .zoom-bar {
+        bottom: 10px;
+        left: 10px;
+        padding: 4px 6px;
+      }
+
+      .zoom-btn {
+        padding: 5px 8px;
+      }
+
+      aside.inspector {
+        top: auto;
+        left: 8px;
+        right: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        max-width: none;
+        max-height: 66dvh;
+        border-radius: 16px;
+        padding: 14px 16px;
+        transform: translateY(calc(100% + 28px));
+        box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.65);
+      }
+
+      aside.inspector.open {
+        transform: translateY(0);
+      }
+
+      .modal-backdrop {
+        padding: 8px;
+      }
+
+      .modal-card {
+        max-height: 94dvh;
+        border-radius: 12px;
+      }
+
+      .modal-head {
+        padding: 11px 13px;
+      }
+
+      .modal-head h2 {
+        font-size: 14.5px;
+      }
+
+      .modal-body {
+        padding: 12px 13px;
+      }
+
+      .modal-foot {
+        padding: 10px 13px;
+      }
+
+      .sched-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .sched-dash {
+        display: none;
+      }
+
+      .sched-input {
+        font-size: 16px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      #schedDay,
+      #schedType,
+      .sched-note-input,
+      #btnSchedSubmit,
+      #btnSchedCancelEdit {
+        grid-column: 1 / -1;
+      }
+
+      .week-grid {
+        grid-template-columns: 1fr;
+        overflow-x: visible;
+      }
+
+      #homeworkModal.embed-open .modal-card {
+        width: 100%;
+        height: 92dvh;
+        max-width: none;
+        border-radius: 12px;
+      }
+
+      .auth-card {
+        padding: 22px 18px;
+      }
+
+      .auth-input {
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      #btnZoom100 {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1360,7 +1553,7 @@
             <option value="6">Sun</option>
           </select>
           <input class="sched-input" type="time" id="schedStart" value="10:00" aria-label="Start time" required />
-          <span style="color:var(--muted);font-size:12px;">–</span>
+          <span class="sched-dash" style="color:var(--muted);font-size:12px;">–</span>
           <input class="sched-input" type="time" id="schedEnd" value="11:00" aria-label="End time" required />
           <select class="sched-input" id="schedType" aria-label="Session type">
             <option value="tutor">🔴 Tutor (syncs to card)</option>
@@ -1819,27 +2012,69 @@
       zoomAt(Math.exp(-deltaY * 0.0015), e.clientX, e.clientY);
     }, { passive: false });
 
-    // Drag-to-pan with 4px click threshold
+    // Multi-touch pinch-to-zoom & 1-finger / mouse pan with 4px click threshold
+    const activePointers = new Map();
+    let pinchPrevDist = 0;
+    let pinchPrevMid = { x: 0, y: 0 };
+
+    function getPinchMetrics() {
+      const pts = Array.from(activePointers.values());
+      const dx = pts[1].x - pts[0].x;
+      const dy = pts[1].y - pts[0].y;
+      return {
+        dist: Math.hypot(dx, dy),
+        mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+      };
+    }
+
     viewportEl.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest(".zoom-bar") || e.target.closest(".scenario-banner")) return;
-      isPointerDown = true;
-      isPanning = false;
-      didDrag = false;
-      startX = e.clientX;
-      startY = e.clientY;
-      origTx = view.tx;
-      origTy = view.ty;
+      if ((e.pointerType === "mouse" && e.button !== 0) || e.target.closest(".zoom-bar") || e.target.closest(".scenario-banner")) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        isPointerDown = true;
+        isPanning = false;
+        didDrag = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        origTx = view.tx;
+        origTy = view.ty;
+      } else if (activePointers.size === 2) {
+        isPanning = false;
+        didDrag = true;
+        viewportEl.classList.remove("panning");
+        const m = getPinchMetrics();
+        pinchPrevDist = m.dist;
+        pinchPrevMid = m.mid;
+      }
     });
 
     viewportEl.addEventListener("pointermove", (e) => {
-      if (!isPointerDown) return;
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        const m = getPinchMetrics();
+        if (pinchPrevDist > 0 && m.dist > 0) {
+          view.tx += m.mid.x - pinchPrevMid.x;
+          view.ty += m.mid.y - pinchPrevMid.y;
+          zoomAt(m.dist / pinchPrevDist, m.mid.x, m.mid.y);
+        }
+        pinchPrevDist = m.dist;
+        pinchPrevMid = m.mid;
+        return;
+      }
+
+      if (!isPointerDown || activePointers.size !== 1) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
       if (!isPanning && Math.hypot(dx, dy) > 4) {
         isPanning = true;
         didDrag = true;
         viewportEl.classList.add("panning");
-        viewportEl.setPointerCapture(e.pointerId);
+        if (e.pointerType === "mouse") {
+          try { viewportEl.setPointerCapture(e.pointerId); } catch {}
+        }
       }
       if (isPanning) {
         view.tx = origTx + dx;
@@ -1849,17 +2084,34 @@
     });
 
     function endPan(e) {
-      if (!isPointerDown) return;
-      isPointerDown = false;
-      if (isPanning) {
-        isPanning = false;
-        viewportEl.classList.remove("panning");
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.delete(e.pointerId);
+      try {
         if (viewportEl.hasPointerCapture(e.pointerId)) {
           viewportEl.releasePointerCapture(e.pointerId);
         }
+      } catch {}
+
+      if (activePointers.size === 1) {
+        const [rem] = activePointers.values();
+        isPointerDown = true;
+        isPanning = false;
+        startX = rem.x;
+        startY = rem.y;
+        origTx = view.tx;
+        origTy = view.ty;
+        pinchPrevDist = 0;
+        return;
       }
-      if (didDrag) {
-        setTimeout(() => { didDrag = false; }, 0);
+
+      if (activePointers.size === 0) {
+        isPointerDown = false;
+        isPanning = false;
+        pinchPrevDist = 0;
+        viewportEl.classList.remove("panning");
+        if (didDrag) {
+          setTimeout(() => { didDrag = false; }, 0);
+        }
       }
     }
 
@@ -1948,12 +2200,25 @@
       dd.addEventListener("mouseleave", () => dd.classList.remove("force-close"));
     });
 
+    function positionMobileDropdown(dd, btn) {
+      const wrap = dd.querySelector(".dropdown-menu-wrap");
+      if (!wrap) return;
+      if (window.innerWidth <= 768) {
+        wrap.style.top = `${Math.round(btn.getBoundingClientRect().bottom + 6)}px`;
+      } else {
+        wrap.style.top = "";
+      }
+    }
+
     btnFlowsMenu.addEventListener("click", (e) => {
       e.stopPropagation();
       ddFlows.classList.remove("force-close");
       const next = !ddFlows.classList.contains("open");
       closeAllDropdowns();
-      if (next) ddFlows.classList.add("open");
+      if (next) {
+        positionMobileDropdown(ddFlows, btnFlowsMenu);
+        ddFlows.classList.add("open");
+      }
     });
 
     btnScenariosMenu.addEventListener("click", (e) => {
@@ -1961,7 +2226,10 @@
       ddScenarios.classList.remove("force-close");
       const next = !ddScenarios.classList.contains("open");
       closeAllDropdowns();
-      if (next) ddScenarios.classList.add("open");
+      if (next) {
+        positionMobileDropdown(ddScenarios, btnScenariosMenu);
+        ddScenarios.classList.add("open");
+      }
     });
 
     document.addEventListener("click", (e) => {
