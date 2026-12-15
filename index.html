@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English — Intensive Learning System</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1c222b;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --tutor: #f85149;
+      --tutor-bg: rgba(248, 81, 73, 0.12);
+      --ai: #a371f7;
+      --ai-bg: rgba(163, 113, 247, 0.12);
+      --feedback: #f0883e;
+      --feedback-bg: rgba(240, 136, 62, 0.12);
+      --skill: #58a6ff;
+      --skill-bg: rgba(88, 166, 255, 0.12);
+      --prod: #3fb950;
+      --prod-bg: rgba(63, 185, 80, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Control Bar */
+    header {
+      flex-shrink: 0;
+      z-index: 30;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-level {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(88, 166, 255, 0.14);
+      color: #79c0ff;
+      border: 1px solid rgba(88, 166, 255, 0.3);
+    }
+
+    nav.top-menu {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { border-color: #6e7681; background: var(--surface-2); }
+    .btn.active { border-color: #79c0ff; background: rgba(88, 166, 255, 0.16); color: #fff; }
+    .btn[data-active-flow="tutor"].active { border-color: var(--tutor); background: var(--tutor-bg); }
+    .btn[data-active-flow="ai"].active { border-color: var(--ai); background: var(--ai-bg); }
+    .btn[data-active-flow="feedback"].active { border-color: var(--feedback); background: var(--feedback-bg); }
+    .btn.btn-scenario-active { border-color: #a371f7; background: rgba(163, 113, 247, 0.2); color: #fff; }
+
+    .btn-reset {
+      color: var(--muted);
+      border-style: dashed;
+    }
+    .btn-reset:hover { color: var(--text); }
+
+    /* Hover & Click Dropdown Menus */
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-menu-wrap {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      padding-top: 8px;
+      z-index: 60;
+    }
+
+    .dropdown:hover .dropdown-menu-wrap,
+    .dropdown.open .dropdown-menu-wrap {
+      display: block;
+    }
+
+    .dropdown.force-close .dropdown-menu-wrap {
+      display: none !important;
+    }
+
+    .dropdown-menu {
+      min-width: 245px;
+      max-width: 320px;
+      background: rgba(22, 27, 34, 0.98);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .menu-item {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #c9d1d9;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-item:hover {
+      background: var(--surface-2);
+      color: #fff;
+    }
+
+    .menu-item.active {
+      border-color: #79c0ff;
+      background: rgba(88, 166, 255, 0.14);
+      color: #fff;
+    }
+
+    .menu-item[data-flow="tutor"].active { border-color: var(--tutor); background: var(--tutor-bg); }
+    .menu-item[data-flow="ai"].active { border-color: var(--ai); background: var(--ai-bg); }
+    .menu-item[data-flow="feedback"].active { border-color: var(--feedback); background: var(--feedback-bg); }
+    .menu-item[data-scenario].active { border-color: #a371f7; background: rgba(163, 113, 247, 0.2); }
+
+    .menu-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
+    }
+
+    .menu-clear {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #c9d1d9;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pill:hover { border-color: #8b949e; color: #fff; }
+    .pill.active {
+      border-color: #a371f7;
+      background: rgba(163, 113, 247, 0.2);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(163, 113, 247, 0.35);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(1, 4, 9, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #scheduleModal .modal-card { max-width: 1080px; }
+    #homeworkModal .modal-card { max-width: 560px; }
+    #homeworkModal.embed-open .modal-card { width: 94vw; height: 88vh; max-width: 1500px; }
+
+    .modal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .modal-head-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-head h2 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .sync-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(248, 81, 73, 0.14);
+      border: 1px solid rgba(248, 81, 73, 0.35);
+      color: #ffa198;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    #homeworkModal.embed-open .modal-body {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .modal-foot {
+      padding: 11px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Weekly Schedule Form & Grid */
+    .sched-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .sched-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+
+    .sched-input:focus {
+      outline: none;
+      border-color: #58a6ff;
+    }
+
+    .sched-note-input {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .btn-primary {
+      border-color: #58a6ff;
+      background: rgba(88, 166, 255, 0.18);
+      color: #fff;
+    }
+    .btn-primary:hover { background: rgba(88, 166, 255, 0.28); }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(128px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .day-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 220px;
+    }
+
+    .day-col-head {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e6edf3;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .day-count {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sched-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent, var(--border));
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sched-item[data-type="tutor"] { --accent: var(--tutor); }
+    .sched-item[data-type="club"] { --accent: var(--prod); }
+    .sched-item[data-type="self"] { --accent: var(--ai); }
+
+    .sched-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .sched-time {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sched-item-btns {
+      display: flex;
+      gap: 2px;
+    }
+
+    .sched-icon-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .sched-icon-btn:hover {
+      background: var(--surface-2);
+      color: #fff;
+    }
+
+    .sched-item-type {
+      font-size: 11px;
+      font-weight: 600;
+      color: #c9d1d9;
+    }
+
+    .sched-item-note {
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .day-add-btn {
+      margin-top: auto;
+      width: 100%;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .day-add-btn:hover {
+      border-color: #6e7681;
+      color: #e6edf3;
+      background: var(--surface-2);
+    }
+
+    /* Homework / Miro Modal */
+    .hw-setup {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hw-setup p {
+      font-size: 13px;
+      color: #c9d1d9;
+      line-height: 1.5;
+    }
+
+    .hw-setup code {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #79c0ff;
+    }
+
+    .hw-error {
+      display: none;
+      font-size: 12px;
+      color: #ffa198;
+    }
+    .hw-error.visible { display: block; }
+
+    .hw-frame-wrap {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    #homeworkModal.embed-open .hw-setup { display: none; }
+    #homeworkModal.embed-open .hw-frame-wrap { display: flex; }
+
+    #miroFrame {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      border: none;
+      background: #ffffff;
+    }
+
+    .scenario-banner {
+      display: none;
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      max-width: calc(100% - 28px);
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(22, 27, 34, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(163, 113, 247, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      font-size: 13px;
+      color: #e6edf3;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .scenario-banner.visible { display: flex; }
+    .scenario-banner strong { color: #d2a8ff; }
+
+    /* Main workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      padding: 10px 14px 14px;
+      display: block;
+    }
+
+    .viewport {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, rgba(88, 166, 255, 0.04), transparent 60%), var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .viewport.panning { cursor: grabbing; }
+
+    #stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1680px;
+      padding: 20px 84px 68px 150px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* Floating Zoom Controls Bar */
+    .zoom-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(22, 27, 34, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .zoom-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .zoom-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .zoom-label {
+      min-width: 46px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #c9d1d9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zoom-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    .zoom-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      .zoom-hint { display: none; }
+    }
+
+    svg#arrows {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      overflow: visible;
+    }
+
+    .grid-4 {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(230px, 1fr));
+      column-gap: 176px;
+      align-items: start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    [id^="slot-col-"] {
+      display: flex;
+      flex-direction: column;
+      gap: 68px;
+    }
+
+    .col-header {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent, var(--border));
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease, border-color 0.16s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent, #6e7681);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    .card.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--accent, #58a6ff), 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .card.dimmed { opacity: 0.16; }
+
+    .card[data-cat="tutor"] { --accent: var(--tutor); }
+    .card[data-cat="ai"] { --accent: var(--ai); }
+    .card[data-cat="feedback"] { --accent: var(--feedback); }
+    .card[data-cat="receptive"] { --accent: var(--skill); }
+    .card[data-cat="productive"] { --accent: var(--prod); }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .card-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card li {
+      font-size: 12px;
+      color: #b1bac4;
+      padding-left: 11px;
+      position: relative;
+    }
+
+    .card li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent, var(--muted));
+    }
+
+    .card li strong { color: #e6edf3; font-weight: 600; }
+
+    /* SVG edges */
+    .edge-group { transition: opacity 0.2s ease; }
+    .edge-group.dimmed { opacity: 0.08; }
+    .edge-path {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .edge-group.highlighted .edge-path {
+      stroke-width: 3;
+      filter: drop-shadow(0 0 4px currentColor);
+    }
+    .edge-group.animated .edge-path {
+      stroke-dasharray: 8 6;
+      animation: flowDash 0.9s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -14; }
+    }
+
+    .edge-label-bg {
+      fill: #0d1117;
+      stroke: #30363d;
+      stroke-width: 1;
+      rx: 5;
+      ry: 5;
+    }
+    .edge-label-text {
+      font-size: 10.5px;
+      font-weight: 600;
+      fill: #c9d1d9;
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .edge-group.highlighted .edge-label-bg { stroke: currentColor; }
+    .edge-group.highlighted .edge-label-text { fill: #ffffff; }
+
+    /* Inspector Panel (Slide-Over Drawer) */
+    aside.inspector {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      bottom: 14px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      z-index: 25;
+      overflow-y: auto;
+      background: rgba(22, 27, 34, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateX(calc(100% + 28px));
+      transition: transform 0.2s ease;
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.55);
+    }
+
+    aside.inspector.open {
+      transform: translateX(0);
+    }
+
+    .insp-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .insp-close {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .insp-close:hover {
+      color: #fff;
+      border-color: #6e7681;
+    }
+
+    .inspector-empty {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .insp-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .insp-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .insp-section h4 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .insp-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .insp-list li {
+      font-size: 12.5px;
+      color: #c9d1d9;
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .insp-list li::before {
+      content: "›";
+      position: absolute;
+      left: 0;
+      color: #58a6ff;
+      font-weight: 700;
+    }
+
+    .conn-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chip {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chip:hover { border-color: #79c0ff; }
+    .chip span.flow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .chip small { color: var(--muted); font-size: 11px; }
+
+    .legend-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Browser Password Gate & Unlock Animation */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(88, 166, 255, 0.12), transparent 55%),
+        radial-gradient(circle at 75% 75%, rgba(163, 113, 247, 0.10), transparent 50%),
+        #0d1117;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+
+    .auth-gate.hidden { display: none; }
+
+    .auth-gate.unlocking {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(22, 27, 34, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 26px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .auth-card.shake {
+      animation: authShake 0.36s ease;
+    }
+
+    @keyframes authShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .auth-emblem {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: rgba(88, 166, 255, 0.14);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      animation: authPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes authPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(88, 166, 255, 0.25); }
+      50% { box-shadow: 0 0 0 10px rgba(88, 166, 255, 0); }
+    }
+
+    .auth-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .auth-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13.5px;
+      padding: 10px 38px 10px 12px;
+      border-radius: 9px;
+      font-family: inherit;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .auth-input:focus {
+      outline: none;
+      border-color: #58a6ff;
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+    }
+
+    .auth-eye {
+      position: absolute;
+      right: 8px;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .auth-eye:hover { color: #fff; }
+
+    .auth-error {
+      display: none;
+      font-size: 12px;
+      color: #ffa198;
+      text-align: left;
+    }
+
+    .auth-error.visible { display: block; }
+
+    .auth-submit {
+      width: 100%;
+      justify-content: center;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 9px;
+      margin-top: 2px;
+    }
+
+    .auth-loader {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0 4px;
+    }
+
+    .auth-card.verifying .auth-form-view { display: none; }
+    .auth-card.verifying .auth-loader { display: flex; }
+
+    .auth-spinner-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-spinner {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid rgba(88, 166, 255, 0.18);
+      border-top-color: #58a6ff;
+      border-right-color: #a371f7;
+      animation: authSpin 0.85s linear infinite;
+    }
+
+    @keyframes authSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .auth-check {
+      display: none;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      background: rgba(63, 185, 80, 0.16);
+      border: 2px solid #3fb950;
+      color: #3fb950;
+      font-size: 24px;
+      font-weight: 700;
+      animation: authPop 0.28s ease;
+    }
+
+    @keyframes authPop {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .auth-card.granted .auth-spinner { display: none; }
+    .auth-card.granted .auth-check { display: flex; }
+
+    .auth-status {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #e6edf3;
+    }
+
+    .auth-progress {
+      width: 100%;
+      height: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .auth-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #58a6ff, #a371f7, #3fb950);
+      border-radius: 999px;
+    }
+
+    .auth-card.verifying .auth-progress-fill {
+      animation: authProgress 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes authProgress {
+      0% { width: 0%; }
+      45% { width: 58%; }
+      100% { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card" id="authCard">
+      <div class="auth-form-view">
+        <div class="auth-emblem">🔒</div>
+        <h2 class="auth-title">🇬🇧 English System</h2>
+        <p class="auth-sub">Enter password to access workspace</p>
+        <form class="auth-form" id="authForm">
+          <div class="auth-input-wrap">
+            <input class="auth-input" type="password" id="authInput" autocomplete="current-password" placeholder="Password" required />
+            <button class="auth-eye" type="button" id="authToggleEye" title="Show / hide password">👁</button>
+          </div>
+          <div class="auth-error" id="authError">Incorrect password</div>
+          <button class="btn btn-primary auth-submit" id="authSubmit" type="submit">Unlock Workspace</button>
+        </form>
+      </div>
+      <div class="auth-loader">
+        <div class="auth-spinner-wrap">
+          <div class="auth-spinner"></div>
+          <div class="auth-check">✓</div>
+        </div>
+        <div class="auth-status" id="authStatus">Verifying access...</div>
+        <div class="auth-progress">
+          <div class="auth-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <header>
+    <div class="top-row">
+      <div class="brand">
+        <h1>🇬🇧 English — Intensive Learning System</h1>
+        <span class="badge-level">A1+/A2- → B1 (Apr 2027) → B2 (Summer 2028)</span>
+      </div>
+      <nav class="top-menu">
+        <div class="dropdown" id="ddFlows">
+          <button class="btn active" id="btnFlowsMenu" type="button">All Flows ▾</button>
+          <div class="dropdown-menu-wrap">
+            <div class="dropdown-menu">
+              <button class="menu-item active" data-flow="all" type="button">All Flows</button>
+              <button class="menu-item" data-flow="tutor" type="button">🔴 With Tutor</button>
+              <button class="menu-item" data-flow="ai" type="button">🟣 Self-Study / AI</button>
+              <button class="menu-item" data-flow="feedback" type="button">🟠 Feedback & SRS</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dropdown" id="ddScenarios">
+          <button class="btn" id="btnScenariosMenu" type="button">Scenarios ▾</button>
+          <div class="dropdown-menu-wrap">
+            <div class="dropdown-menu">
+              <button class="menu-item" data-scenario="words" type="button">1. Vocabulary: Quizlet → ReWord → Claude</button>
+              <button class="menu-item" data-scenario="grammar" type="button">2. Grammar → Claude → Review</button>
+              <button class="menu-item" data-scenario="reading" type="button">3. Reading → Review → ReWord</button>
+              <button class="menu-item" data-scenario="listening" type="button">4. Listening (Tutor + NotebookLM)</button>
+              <button class="menu-item" data-scenario="writing" type="button">5. Writing (Before + After → Tutor)</button>
+              <button class="menu-item" data-scenario="speaking" type="button">6. Speaking (ChatGPT Voice + Club)</button>
+              <div class="menu-sep" id="menuScenarioSep" style="display:none;"></div>
+              <button class="menu-item menu-clear" id="menuClearScenario" type="button" style="display:none;">✕ Clear scenario</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn" id="btnSchedule" type="button">📅 Schedule</button>
+        <button class="btn" id="btnHomework" type="button">📋 Homework</button>
+        <button class="btn btn-reset" id="btnReset" type="button">↺ Reset</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="viewport" id="viewport">
+      <div class="scenario-banner" id="scenarioBanner">
+        <span id="scenarioText"></span>
+        <button class="pill" id="closeScenario">Close scenario</button>
+      </div>
+
+      <div id="stage">
+        <svg id="arrows"></svg>
+        <div class="grid-4" id="grid">
+          <div class="col" data-col="0">
+            <div class="col-header">1. Sources & Foundation</div>
+            <div id="slot-col-0"></div>
+          </div>
+          <div class="col" data-col="1">
+            <div class="col-header">2. AI Engine</div>
+            <div id="slot-col-1"></div>
+          </div>
+          <div class="col" data-col="2">
+            <div class="col-header">3. 4 Skills + Tasks</div>
+            <div id="slot-col-2"></div>
+          </div>
+          <div class="col" data-col="3">
+            <div class="col-header">4. Review & Control</div>
+            <div id="slot-col-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="zoom-bar" id="zoomBar">
+        <button class="zoom-btn" id="btnZoomOut" title="Zoom out">−</button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="zoom-btn" id="btnZoomIn" title="Zoom in">+</button>
+        <span class="zoom-sep"></span>
+        <button class="zoom-btn" id="btnFit" title="Fit entire diagram to screen">⊡ Fit</button>
+        <button class="zoom-btn" id="btnZoom100" title="100% zoom">100%</button>
+        <span class="zoom-sep zoom-hint"></span>
+        <span class="zoom-hint">Scroll — zoom · Drag — pan · Click card — details</span>
+      </div>
+    </section>
+
+    <aside class="inspector" id="inspector"></aside>
+  </main>
+
+  <!-- Weekly Schedule Modal -->
+  <div class="modal-backdrop" id="scheduleModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-head-left">
+          <h2>📅 Weekly Schedule</h2>
+          <span class="sync-badge" id="tutorSyncPreview">Tutor card: Tue / Fri · 10:00–11:00</span>
+        </div>
+        <div class="modal-actions">
+          <button class="insp-close" id="btnCloseSchedule" title="Close (Esc)" type="button">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <form class="sched-form" id="schedForm">
+          <select class="sched-input" id="schedDay" aria-label="Day">
+            <option value="0">Mon</option>
+            <option value="1" selected>Tue</option>
+            <option value="2">Wed</option>
+            <option value="3">Thu</option>
+            <option value="4">Fri</option>
+            <option value="5">Sat</option>
+            <option value="6">Sun</option>
+          </select>
+          <input class="sched-input" type="time" id="schedStart" value="10:00" aria-label="Start time" required />
+          <span style="color:var(--muted);font-size:12px;">–</span>
+          <input class="sched-input" type="time" id="schedEnd" value="11:00" aria-label="End time" required />
+          <select class="sched-input" id="schedType" aria-label="Session type">
+            <option value="tutor">🔴 Tutor (syncs to card)</option>
+            <option value="club">🟢 English Club</option>
+            <option value="self">🟣 Self-Study</option>
+          </select>
+          <input class="sched-input sched-note-input" type="text" id="schedNote" placeholder="Topic / note (optional)" />
+          <button class="btn btn-primary" id="btnSchedSubmit" type="submit">+ Add</button>
+          <button class="btn" id="btnSchedCancelEdit" type="button" style="display:none;">Cancel</button>
+        </form>
+
+        <div class="week-grid" id="weekGrid"></div>
+      </div>
+      <div class="modal-foot">
+        <span>Tutor lessons automatically update the 🧭 Tutor card on the diagram.</span>
+        <button class="btn btn-reset" id="btnSchedReset" type="button">Reset to default</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Homework / Miro Modal -->
+  <div class="modal-backdrop" id="homeworkModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-head-left">
+          <h2>📋 Homework — Miro Board</h2>
+        </div>
+        <div class="modal-actions" id="hwModalActions">
+          <button class="btn" id="btnHwChangeUrl" type="button" style="display:none;">Change URL</button>
+          <button class="btn" id="btnHwReload" type="button" style="display:none;">↻ Reload</button>
+          <button class="btn" id="btnHwOpenExt" type="button" style="display:none;">Open in Browser ↗</button>
+          <button class="insp-close" id="btnCloseHomework" title="Close (Esc)" type="button">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="hw-setup" id="hwSetupBox">
+          <p>
+            Paste your Miro board link below. You can paste a standard board URL
+            (<code>https://miro.com/app/board/...</code>), a live-embed URL, or the full
+            <code>&lt;iframe ...&gt;</code> snippet from Miro.
+          </p>
+          <input class="sched-input" type="text" id="miroUrlInput" placeholder="https://miro.com/app/board/..." />
+          <div class="hw-error" id="hwUrlError">Please enter a valid http:// or https:// URL (or Miro iframe snippet).</div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button class="btn" id="btnHwCancelSetup" type="button" style="display:none;">Cancel</button>
+            <button class="btn btn-primary" id="btnHwSaveUrl" type="button">Save &amp; Open</button>
+          </div>
+        </div>
+        <div class="hw-frame-wrap" id="hwFrameWrap">
+          <iframe id="miroFrame" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NODES = [
+      {
+        id: "tutor",
+        col: 0,
+        cat: "tutor",
+        title: "🧭 Tutor",
+        tag: "Tue / Fri · 10:00–11:00",
+        summary: [
+          "Sets weekly topic (or takes yours from mistakes / EF SET)",
+          "<strong>Equal-weight HW</strong> + materials & platforms",
+          "Gives grammar, Quizlet sets, Reading/Listening"
+        ],
+        details: [
+          "Lead program coordinator (2×1h per week).",
+          "You can propose topics yourself based on Speaking Club mistakes or EF SET results.",
+          "Aligns external platforms for reading, grammar, and listening.",
+          "Has access to your word list from ReWord and the club."
+        ]
+      },
+      {
+        id: "reword",
+        col: 0,
+        cat: "feedback",
+        title: "📖 ReWord (Single SRS)",
+        tag: "Oxford + Lessons",
+        summary: [
+          "<strong>Group 1:</strong> Oxford 3000 & 5000 (A1–C1)",
+          "<strong>Group 2:</strong> words from Quizlet, lessons, Reading/Listening",
+          "Shared with Tutor · feeds Claude & Voice"
+        ],
+        details: [
+          "Group 1 (Oxford 3000 & 5000): A1 (966), A2 (903), B1 (866), B2 (809 + 736), C1 (1399).",
+          "Group 2: all words from lessons, Quizlet, homework, reading, and listening.",
+          "New topical groups can be added later (e.g., IT / Linux).",
+          "Words from both groups feed Claude and act as controlled context in ChatGPT Voice."
+        ]
+      },
+      {
+        id: "grammar",
+        col: 0,
+        cat: "tutor",
+        title: "🧩 Grammar",
+        tag: "Lesson + Notes",
+        summary: [
+          "New topic from class: notes, screenshots, examples",
+          "Sent to <strong>Claude</strong> for drills & custom texts"
+        ],
+        details: [
+          "After each lesson, combine your own notes + photos/screenshots of Tutor materials + topic name and examples.",
+          "This feeds Claude to generate grammar drills and custom texts blending the new grammar with ReWord vocabulary."
+        ]
+      },
+      {
+        id: "claude",
+        col: 1,
+        cat: "ai",
+        title: "🤖 Claude",
+        tag: "Texts & Tasks",
+        summary: [
+          "<strong>Input:</strong> ReWord words (1+2) + grammar notes/screens",
+          "<strong>Output:</strong> custom texts <em>(Oxford focus)</em>",
+          "+ grammar drills, Reading/Listening tasks"
+        ],
+        details: [
+          "Primary generator for texts and exercises.",
+          "Early on, emphasizes custom texts with Oxford 3000 & 5000 + lesson words to rapidly build passive vocabulary.",
+          "Generates comprehension tasks not only for its own texts, but also for Tutor-linked audio/Listening."
+        ]
+      },
+      {
+        id: "notebooklm",
+        col: 1,
+        cat: "ai",
+        title: "🎧 NotebookLM",
+        tag: "Listening Gen",
+        summary: [
+          "<strong>Input:</strong> Claude texts + Tutor materials",
+          "<strong>Output:</strong> Audio & Video Listening overviews"
+        ],
+        details: [
+          "Takes both Claude-generated texts and study materials from your Tutor.",
+          "Turns them into natural audio dialogues (Audio Overview) or Video Overviews for listening practice."
+        ]
+      },
+      {
+        id: "chatgpt_voice",
+        col: 1,
+        cat: "ai",
+        title: "💬 ChatGPT Voice",
+        tag: "Context Control",
+        summary: [
+          "<strong>Input:</strong> ReWord + active grammar (capped % new words)",
+          "<strong>Output:</strong> free talk, text retell, speaking drills"
+        ],
+        details: [
+          "Works with controlled context: the prompt specifies your current ReWord vocabulary, active grammar, and allowed % of unknown words/structures.",
+          "Daily modes vary: free conversation, retelling today's text, or preparing for a speaking topic."
+        ]
+      },
+      {
+        id: "reading",
+        col: 2,
+        cat: "receptive",
+        title: "📚 Reading + Tasks",
+        tag: "Texts & Retell",
+        summary: [
+          "Texts from Tutor + Claude <em>(more Claude early on)</em>",
+          "Questions + retell · new words → <strong>ReWord</strong>"
+        ],
+        details: [
+          "Both sources carry equal weight, with an early tilt toward Claude to rapidly build Oxford 3000 & 5000 passive vocabulary.",
+          "Post-reading workflow: answer questions → retell → log new words into ReWord → AI check in Claude (hard points go to Tutor)."
+        ]
+      },
+      {
+        id: "listening",
+        col: 2,
+        cat: "receptive",
+        title: "👂 Listening + Tasks",
+        tag: "Tutor + NotebookLM",
+        summary: [
+          "Audio/YouTube/platforms (Tutor) + <strong>NotebookLM</strong>",
+          "Tasks: Tutor + Claude · new words → <strong>ReWord</strong>"
+        ],
+        details: [
+          "Sources: combination of Tutor materials (textbook, YouTube, aligned platforms) and NotebookLM audio/video.",
+          "Listening tasks are combined (part from Tutor, part from Claude).",
+          "All new words from Listening are added to ReWord."
+        ]
+      },
+      {
+        id: "writing",
+        col: 2,
+        cat: "productive",
+        title: "✍️ Writing",
+        tag: "HW + Retell",
+        summary: [
+          "Required: <strong>Tutor HW + retell</strong> of Claude texts",
+          "Linux notes in English — optional"
+        ],
+        details: [
+          "Mandatory minimum: written homework from Tutor + retells of Claude texts read that day (using new words and grammar).",
+          "Optional: technical notes on Linux/IT written in English."
+        ]
+      },
+      {
+        id: "speaking",
+        col: 2,
+        cat: "productive",
+        title: "🎙️ Speaking",
+        tag: "Voice + Tutor + Club",
+        summary: [
+          "Daily: <strong>ChatGPT Voice</strong> · Tue/Fri: <strong>Tutor</strong>",
+          "<strong>English Club (Sun, 2h Pre-Int):</strong> group speaking (unannounced topic)"
+        ],
+        details: [
+          "Daily speaking practice with ChatGPT Voice (free talk or retell).",
+          "Live practice during Tutor lessons.",
+          "Sundays — 2 hours at English Club (Pre-Intermediate): group work and shared tasks in an impromptu format (topic unknown in advance)."
+        ]
+      },
+      {
+        id: "ai_check",
+        col: 3,
+        cat: "ai",
+        title: "✅ AI Check",
+        tag: "Claude / ChatGPT",
+        summary: [
+          "Checks Claude drills, HW, Reading (Qs/retell)",
+          "Checks Writing → outputs <strong>corrected version</strong>"
+        ],
+        details: [
+          "First line of checking: Claude checks grammar tasks and Reading/retells; Claude or ChatGPT checks Writing.",
+          "Both versions are saved on output: the original (before fixes) and the corrected draft — both are handed to the Tutor."
+        ]
+      },
+      {
+        id: "tutor_review",
+        col: 3,
+        cat: "tutor",
+        title: "👨‍🏫 Joint Tutor Review",
+        tag: "Error Escalation",
+        summary: [
+          "Reviews AI check summaries",
+          "Unpacks <strong>errors unclear after Claude</strong>",
+          "Sees Writing <strong>before & after correction</strong>"
+        ],
+        details: [
+          "Your Tutor doesn't waste lesson time on routine grading — they review Claude's summary.",
+          "At your initiative, you unpack tricky grammar or style nuances that AI explanations didn't fully clear up.",
+          "For Writing, the Tutor sees both your raw draft with mistakes and the final corrected version."
+        ]
+      },
+      {
+        id: "control",
+        col: 3,
+        cat: "feedback",
+        title: "📊 Mistakes & Control",
+        tag: "Sun Review + EF SET/mo",
+        summary: [
+          "Error tracking: <strong>Miro / Obsidian / notebook</strong>",
+          "Every Sunday: Weekly Review · 1×/mo: <strong>EF SET</strong>",
+          "Closes the loop → topics to Tutor, words to ReWord"
+        ],
+        details: [
+          "Recurring and key mistakes are logged in Miro, Obsidian, and a physical notebook.",
+          "Every Sunday — weekly review; once a month — benchmark EF SET test.",
+          "Results drive new topic requests for the Tutor and replenish ReWord with weak vocabulary."
+        ]
+      }
+    ];
+
+    const EDGES = [
+      // Tutor flow (red)
+      { id: "e_t_rw", from: "tutor", to: "reword", flow: "tutor", label: "Quizlet → SRS", route: "vertical" },
+      { id: "e_t_g", from: "tutor", to: "grammar", flow: "tutor", label: "rule + HW", route: "left-outer", lane: 0 },
+      { id: "e_t_r", from: "tutor", to: "reading", flow: "tutor", label: "texts / platforms", route: "top-outer", lane: 0 },
+      { id: "e_t_l", from: "tutor", to: "listening", flow: "tutor", label: "audio / YT / platf.", route: "top-to-col23", lane: 1 },
+      { id: "e_t_n", from: "tutor", to: "notebooklm", flow: "tutor", label: "materials", route: "direct", t: 0.36 },
+      { id: "e_ac_tr", from: "ai_check", to: "tutor_review", flow: "tutor", label: "results + before/after", route: "vertical" },
+
+      // Self-study / AI flow (purple)
+      { id: "e_rw_c", from: "reword", to: "claude", flow: "ai", label: "Oxford + lessons", route: "direct", t: 0.52 },
+      { id: "e_g_c", from: "grammar", to: "claude", flow: "ai", label: "notes / screens", route: "direct", t: 0.68 },
+      { id: "e_rw_v", from: "reword", to: "chatgpt_voice", flow: "ai", label: "context (% words)", route: "direct", t: 0.36 },
+      { id: "e_g_v", from: "grammar", to: "chatgpt_voice", flow: "ai", label: "active grammar", route: "direct", t: 0.64 },
+      { id: "e_c_n", from: "claude", to: "notebooklm", flow: "ai", label: "Claude texts", route: "vertical" },
+      { id: "e_c_r", from: "claude", to: "reading", flow: "ai", label: "texts (Oxford) + Qs", route: "direct", t: 0.48 },
+      { id: "e_c_l", from: "claude", to: "listening", flow: "ai", label: "tasks", route: "direct", t: 0.38 },
+      { id: "e_n_l", from: "notebooklm", to: "listening", flow: "ai", label: "Audio / Video", route: "direct", t: 0.64 },
+      { id: "e_v_sp", from: "chatgpt_voice", to: "speaking", flow: "ai", label: "dialogue / retell", route: "direct", t: 0.5 },
+      { id: "e_r_ac", from: "reading", to: "ai_check", flow: "ai", label: "Qs + retell", route: "direct", t: 0.46 },
+      { id: "e_w_ac", from: "writing", to: "ai_check", flow: "ai", label: "HW + retell", route: "direct", t: 0.56 },
+
+      // Feedback & SRS flow (orange)
+      { id: "e_rw_t", from: "reword", to: "tutor", flow: "feedback", label: "word list", route: "left-outer", lane: 1 },
+      { id: "e_r_rw", from: "reading", to: "reword", flow: "feedback", label: "new words", route: "bottom-via-col23-to-left", lane: 0 },
+      { id: "e_l_rw", from: "listening", to: "reword", flow: "feedback", label: "new words", route: "bottom-via-col23-to-left", lane: 1 },
+      { id: "e_tr_ct", from: "tutor_review", to: "control", flow: "feedback", label: "mistakes", route: "vertical" },
+      { id: "e_sp_ct", from: "speaking", to: "control", flow: "feedback", label: "club / speaking", route: "direct", t: 0.5 },
+      { id: "e_ct_rw", from: "control", to: "reword", flow: "feedback", label: "weak words", route: "bottom-to-left", lane: 2 },
+      { id: "e_ct_t", from: "control", to: "tutor", flow: "feedback", label: "new topics (EF SET)", route: "bottom-to-left", lane: 3 }
+    ];
+
+    const SCENARIOS = {
+      words: {
+        title: "Vocabulary: Quizlet → ReWord → Claude",
+        desc: "<strong>Vocabulary flow:</strong> Tutor assigns Quizlet sets → you complete them and manually add words to ReWord (Group 2 alongside Oxford 3000/5000) → share your list with the Tutor → both groups feed Claude for custom texts.",
+        nodes: ["tutor", "reword", "claude"],
+        edges: ["e_t_rw", "e_rw_t", "e_rw_c"]
+      },
+      grammar: {
+        title: "Grammar → Claude → Joint Review",
+        desc: "<strong>Grammar flow:</strong> Learn the rule in class → notes, screenshots, and examples + ReWord vocabulary go to Claude → generates exercises and texts → Claude checks your work → unpack unclear points with your Tutor.",
+        nodes: ["tutor", "grammar", "reword", "claude", "reading", "ai_check", "tutor_review"],
+        edges: ["e_t_g", "e_g_c", "e_rw_c", "e_c_r", "e_r_ac", "e_ac_tr"]
+      },
+      reading: {
+        title: "Reading → Review → ReWord",
+        desc: "<strong>Reading flow:</strong> Get texts from Tutor and Claude (early focus on Claude for Oxford 3000/5000) → answer questions and retell → add new words to ReWord → Claude checks answers, bring hard points to Tutor.",
+        nodes: ["tutor", "claude", "reading", "reword", "ai_check", "tutor_review"],
+        edges: ["e_t_r", "e_c_r", "e_r_rw", "e_r_ac", "e_ac_tr"]
+      },
+      listening: {
+        title: "Listening (Tutor + NotebookLM)",
+        desc: "<strong>Listening flow:</strong> Claude texts + Tutor materials go into NotebookLM (Audio/Video) + Tutor audio/YouTube → complete tasks from both → save all new words to ReWord.",
+        nodes: ["tutor", "claude", "notebooklm", "listening", "reword"],
+        edges: ["e_t_n", "e_c_n", "e_t_l", "e_c_l", "e_n_l", "e_l_rw"]
+      },
+      writing: {
+        title: "Writing (Before + After → Tutor)",
+        desc: "<strong>Writing flow:</strong> Complete Tutor HW and Claude text retells → Claude/ChatGPT checks and provides a corrected draft → bring <u>both</u> versions (original and fixed) to your Tutor → log mistakes for review.",
+        nodes: ["writing", "ai_check", "tutor_review", "control"],
+        edges: ["e_w_ac", "e_ac_tr", "e_tr_ct"]
+      },
+      speaking: {
+        title: "Speaking (ChatGPT Voice + Club)",
+        desc: "<strong>Speaking flow:</strong> ChatGPT Voice receives your ReWord vocabulary and active grammar (with a controlled % of unknown words) → daily Voice practice + Tutor lessons + Sunday English Club (2h, unannounced topic) → log mistakes and gaps.",
+        nodes: ["reword", "grammar", "chatgpt_voice", "speaking", "control", "reword", "tutor"],
+        edges: ["e_rw_v", "e_g_v", "e_v_sp", "e_sp_ct", "e_ct_rw", "e_ct_t"]
+      }
+    };
+
+    const FLOW_COLORS = {
+      tutor: "#f85149",
+      ai: "#a371f7",
+      feedback: "#f0883e"
+    };
+
+    const FLOW_NAMES = {
+      tutor: "With Tutor",
+      ai: "Self-Study / AI",
+      feedback: "Feedback & SRS"
+    };
+
+    const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+    let activeFlow = "all";
+    let activeScenario = null;
+    let selectedNodeId = null;
+    let hoveredNodeId = null;
+
+    const viewportEl = document.getElementById("viewport");
+    const stageEl = document.getElementById("stage");
+    const zoomLabelEl = document.getElementById("zoomLabel");
+    const view = { scale: 1, tx: 0, ty: 0, minScale: 0.2, maxScale: 2.5 };
+
+    let isPointerDown = false;
+    let isPanning = false;
+    let didDrag = false;
+    let startX = 0;
+    let startY = 0;
+    let origTx = 0;
+    let origTy = 0;
+
+    function applyTransform() {
+      stageEl.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`;
+      zoomLabelEl.textContent = `${Math.round(view.scale * 100)}%`;
+    }
+
+    function fitToScreen() {
+      const vpW = viewportEl.clientWidth;
+      const vpH = viewportEl.clientHeight;
+      const stW = stageEl.offsetWidth;
+      const stH = stageEl.offsetHeight;
+      if (!vpW || !vpH || !stW || !stH) return;
+      const scale = Math.max(view.minScale, Math.min((vpW - 36) / stW, (vpH - 36) / stH, 1));
+      view.scale = scale;
+      view.tx = (vpW - stW * scale) / 2;
+      view.ty = (vpH - stH * scale) / 2;
+      applyTransform();
+    }
+
+    function zoomAt(factor, clientX, clientY) {
+      const rect = viewportEl.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const newScale = Math.max(view.minScale, Math.min(view.maxScale, view.scale * factor));
+      if (newScale === view.scale) return;
+      const ratio = newScale / view.scale;
+      view.tx = px - (px - view.tx) * ratio;
+      view.ty = py - (py - view.ty) * ratio;
+      view.scale = newScale;
+      applyTransform();
+    }
+
+    function zoomCenter(factor) {
+      const rect = viewportEl.getBoundingClientRect();
+      zoomAt(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function zoomTo100() {
+      const vpW = viewportEl.clientWidth;
+      const vpH = viewportEl.clientHeight;
+      const cx = vpW / 2;
+      const cy = vpH / 2;
+      const ratio = 1 / view.scale;
+      view.tx = cx - (cx - view.tx) * ratio;
+      view.ty = cy - (cy - view.ty) * ratio;
+      view.scale = 1;
+      applyTransform();
+    }
+
+    // Render cards into columns
+    NODES.forEach(n => {
+      const slot = document.getElementById(`slot-col-${n.col}`);
+      const card = document.createElement("div");
+      card.className = "card";
+      card.id = `node-${n.id}`;
+      card.dataset.id = n.id;
+      card.dataset.cat = n.cat;
+      card.innerHTML = `
+        <div class="card-head">
+          <span class="card-title">${n.title}</span>
+          <span class="card-tag">${n.tag}</span>
+        </div>
+        <ul>${n.summary.map(s => `<li>${s}</li>`).join("")}</ul>
+      `;
+      card.addEventListener("mouseenter", () => {
+        hoveredNodeId = n.id;
+        applyHighlight();
+      });
+      card.addEventListener("mouseleave", () => {
+        hoveredNodeId = null;
+        applyHighlight();
+      });
+      card.addEventListener("click", (e) => {
+        if (didDrag) return;
+        e.stopPropagation();
+        selectedNodeId = selectedNodeId === n.id ? null : n.id;
+        renderInspector(selectedNodeId);
+        applyHighlight();
+      });
+      slot.appendChild(card);
+    });
+
+    // Wheel zoom toward cursor
+    viewportEl.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const deltaY = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      zoomAt(Math.exp(-deltaY * 0.0015), e.clientX, e.clientY);
+    }, { passive: false });
+
+    // Drag-to-pan with 4px click threshold
+    viewportEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest(".zoom-bar") || e.target.closest(".scenario-banner")) return;
+      isPointerDown = true;
+      isPanning = false;
+      didDrag = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      origTx = view.tx;
+      origTy = view.ty;
+    });
+
+    viewportEl.addEventListener("pointermove", (e) => {
+      if (!isPointerDown) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!isPanning && Math.hypot(dx, dy) > 4) {
+        isPanning = true;
+        didDrag = true;
+        viewportEl.classList.add("panning");
+        viewportEl.setPointerCapture(e.pointerId);
+      }
+      if (isPanning) {
+        view.tx = origTx + dx;
+        view.ty = origTy + dy;
+        applyTransform();
+      }
+    });
+
+    function endPan(e) {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      if (isPanning) {
+        isPanning = false;
+        viewportEl.classList.remove("panning");
+        if (viewportEl.hasPointerCapture(e.pointerId)) {
+          viewportEl.releasePointerCapture(e.pointerId);
+        }
+      }
+      if (didDrag) {
+        setTimeout(() => { didDrag = false; }, 0);
+      }
+    }
+
+    viewportEl.addEventListener("pointerup", endPan);
+    viewportEl.addEventListener("pointercancel", endPan);
+
+    viewportEl.addEventListener("click", (e) => {
+      if (didDrag || e.target.closest(".card") || e.target.closest(".zoom-bar") || e.target.closest(".scenario-banner")) return;
+      if (selectedNodeId) {
+        selectedNodeId = null;
+        renderInspector(null);
+        applyHighlight();
+      }
+    });
+
+    viewportEl.addEventListener("dblclick", (e) => {
+      if (e.target.closest(".card") || e.target.closest(".zoom-bar") || e.target.closest(".scenario-banner")) return;
+      fitToScreen();
+    });
+
+    const zoomBarEl = document.getElementById("zoomBar");
+    ["pointerdown", "click", "dblclick"].forEach(evt => {
+      zoomBarEl.addEventListener(evt, (e) => e.stopPropagation());
+    });
+    document.getElementById("btnZoomOut").addEventListener("click", () => zoomCenter(1 / 1.2));
+    document.getElementById("btnZoomIn").addEventListener("click", () => zoomCenter(1.2));
+    document.getElementById("btnFit").addEventListener("click", fitToScreen);
+    document.getElementById("btnZoom100").addEventListener("click", zoomTo100);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const gateEl = document.getElementById("authGate");
+        if (gateEl && !gateEl.classList.contains("hidden")) return;
+        if (scheduleModalEl.classList.contains("open")) {
+          closeScheduleModal();
+          return;
+        }
+        if (homeworkModalEl.classList.contains("open")) {
+          closeHomeworkModal();
+          return;
+        }
+        closeAllDropdowns();
+        if (selectedNodeId) {
+          selectedNodeId = null;
+          renderInspector(null);
+          applyHighlight();
+        } else if (activeScenario) {
+          clearScenario();
+        }
+      }
+    });
+
+    // Top Dropdowns & Controls
+    const ddFlows = document.getElementById("ddFlows");
+    const ddScenarios = document.getElementById("ddScenarios");
+    const btnFlowsMenu = document.getElementById("btnFlowsMenu");
+    const btnScenariosMenu = document.getElementById("btnScenariosMenu");
+
+    const FLOW_MENU_LABELS = {
+      all: "All Flows",
+      tutor: "🔴 With Tutor",
+      ai: "🟣 Self-Study / AI",
+      feedback: "🟠 Feedback & SRS"
+    };
+
+    const SCENARIO_INDEX = {
+      words: "1",
+      grammar: "2",
+      reading: "3",
+      listening: "4",
+      writing: "5",
+      speaking: "6"
+    };
+
+    function closeAllDropdowns() {
+      ddFlows.classList.remove("open");
+      ddScenarios.classList.remove("open");
+    }
+
+    function dismissDropdown(dd) {
+      dd.classList.remove("open");
+      dd.classList.add("force-close");
+    }
+
+    [ddFlows, ddScenarios].forEach(dd => {
+      dd.addEventListener("mouseleave", () => dd.classList.remove("force-close"));
+    });
+
+    btnFlowsMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ddFlows.classList.remove("force-close");
+      const next = !ddFlows.classList.contains("open");
+      closeAllDropdowns();
+      if (next) ddFlows.classList.add("open");
+    });
+
+    btnScenariosMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ddScenarios.classList.remove("force-close");
+      const next = !ddScenarios.classList.contains("open");
+      closeAllDropdowns();
+      if (next) ddScenarios.classList.add("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".dropdown")) closeAllDropdowns();
+    });
+
+    function syncMenuUI() {
+      document.querySelectorAll(".menu-item[data-flow]").forEach(item => {
+        item.classList.toggle("active", !activeScenario && item.dataset.flow === activeFlow);
+      });
+      btnFlowsMenu.textContent = `${FLOW_MENU_LABELS[activeFlow]} ▾`;
+      btnFlowsMenu.dataset.activeFlow = activeFlow;
+      btnFlowsMenu.classList.toggle("active", !activeScenario);
+
+      document.querySelectorAll(".menu-item[data-scenario]").forEach(item => {
+        item.classList.toggle("active", item.dataset.scenario === activeScenario);
+      });
+      if (activeScenario) {
+        btnScenariosMenu.textContent = `Scenarios · #${SCENARIO_INDEX[activeScenario]} ▾`;
+        btnScenariosMenu.classList.add("btn-scenario-active");
+        document.getElementById("menuScenarioSep").style.display = "";
+        document.getElementById("menuClearScenario").style.display = "";
+      } else {
+        btnScenariosMenu.textContent = "Scenarios ▾";
+        btnScenariosMenu.classList.remove("btn-scenario-active");
+        document.getElementById("menuScenarioSep").style.display = "none";
+        document.getElementById("menuClearScenario").style.display = "none";
+      }
+    }
+
+    document.querySelectorAll(".menu-item[data-flow]").forEach(item => {
+      item.addEventListener("click", () => {
+        activeScenario = null;
+        document.getElementById("scenarioBanner").classList.remove("visible");
+        activeFlow = item.dataset.flow;
+        dismissDropdown(ddFlows);
+        syncMenuUI();
+        applyHighlight();
+      });
+    });
+
+    document.querySelectorAll(".menu-item[data-scenario]").forEach(item => {
+      item.addEventListener("click", () => {
+        const key = item.dataset.scenario;
+        dismissDropdown(ddScenarios);
+        if (activeScenario === key) {
+          clearScenario();
+          return;
+        }
+        activeScenario = key;
+        activeFlow = "all";
+        selectedNodeId = null;
+        renderInspector(null);
+        const sc = SCENARIOS[key];
+        document.getElementById("scenarioText").innerHTML = sc.desc;
+        document.getElementById("scenarioBanner").classList.add("visible");
+        syncMenuUI();
+        applyHighlight();
+      });
+    });
+
+    function clearScenario() {
+      activeScenario = null;
+      document.getElementById("scenarioBanner").classList.remove("visible");
+      syncMenuUI();
+      applyHighlight();
+    }
+
+    document.getElementById("menuClearScenario").addEventListener("click", () => {
+      dismissDropdown(ddScenarios);
+      clearScenario();
+    });
+    document.getElementById("closeScenario").addEventListener("click", clearScenario);
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      closeAllDropdowns();
+      activeFlow = "all";
+      activeScenario = null;
+      selectedNodeId = null;
+      hoveredNodeId = null;
+      document.getElementById("scenarioBanner").classList.remove("visible");
+      syncMenuUI();
+      renderInspector(null);
+      applyHighlight();
+      fitToScreen();
+    });
+
+    // Weekly Schedule, Tutor Card Sync & Persistent State
+    const LOCAL_KEY = "atlas_english_state_v1";
+    const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const TYPE_META = {
+      tutor: { label: "Tutor" },
+      club: { label: "English Club" },
+      self: { label: "Self-Study" }
+    };
+
+    const DEFAULT_SCHEDULE = [
+      { id: "s1", day: 1, start: "10:00", end: "11:00", type: "tutor", note: "Lesson with Tutor" },
+      { id: "s2", day: 4, start: "10:00", end: "11:00", type: "tutor", note: "Lesson with Tutor" },
+      { id: "s3", day: 6, start: "12:00", end: "14:00", type: "club", note: "English Club (Pre-Int)" }
+    ];
+
+    let inObsidian = false;
+    let schedule = DEFAULT_SCHEDULE.map(s => ({ ...s }));
+    let editingSessionId = null;
+    let miroUrl = "";
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function saveLocalState(stateObj) {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(stateObj));
+      } catch {
+        // Sandboxed iframe without allow-same-origin relies on parent persistence.
+      }
+    }
+
+    function persistState() {
+      const payload = { schedule, miroUrl };
+      saveLocalState(payload);
+      if (inObsidian && window.parent !== window) {
+        window.parent.postMessage({ type: "atlas:save", state: payload }, "*");
+      }
+    }
+
+    function applyLoadedState(st) {
+      if (!st || typeof st !== "object") return;
+      if (Array.isArray(st.schedule)) {
+        schedule = st.schedule
+          .filter(s => s && typeof s.day === "number" && s.start && s.end && TYPE_META[s.type])
+          .map(s => ({
+            id: String(s.id || `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+            day: Math.max(0, Math.min(6, Math.trunc(s.day))),
+            start: String(s.start),
+            end: String(s.end),
+            type: s.type,
+            note: typeof s.note === "string" ? s.note : ""
+          }));
+      }
+      if (typeof st.miroUrl === "string") {
+        miroUrl = st.miroUrl;
+      }
+    }
+
+    function formatTutorTag(tutorSessions) {
+      if (!tutorSessions.length) return "Not scheduled";
+      const times = [...new Set(tutorSessions.map(s => `${s.start}–${s.end}`))];
+      if (times.length === 1) {
+        const days = [...new Set(tutorSessions.map(s => DAY_NAMES[s.day]))];
+        return `${days.join(" / ")} · ${times[0]}`;
+      }
+      if (times.length === 2 && tutorSessions.length <= 3) {
+        return tutorSessions.map(s => `${DAY_NAMES[s.day]} ${s.start}–${s.end}`).join(" · ");
+      }
+      return tutorSessions.map(s => `${DAY_NAMES[s.day]} ${s.start}`).join(" · ");
+    }
+
+    function syncTutorCardFromSchedule(shouldRedraw = true) {
+      const tutorSessions = schedule
+        .filter(s => s.type === "tutor")
+        .slice()
+        .sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
+
+      const tag = formatTutorTag(tutorSessions);
+      nodeMap.tutor.tag = tag;
+      nodeMap.tutor.details[0] = tutorSessions.length
+        ? `Lead program coordinator (${tutorSessions.length}×/week: ${tag}).`
+        : "Lead program coordinator (no Tutor lessons scheduled for this week yet).";
+
+      const tagEl = document.querySelector("#node-tutor .card-tag");
+      if (tagEl) tagEl.textContent = tag;
+
+      const previewEl = document.getElementById("tutorSyncPreview");
+      if (previewEl) previewEl.textContent = `Tutor card: ${tag}`;
+
+      if (selectedNodeId === "tutor") renderInspector("tutor");
+      if (shouldRedraw) drawEdges();
+    }
+
+    // Schedule Modal Logic
+    const scheduleModalEl = document.getElementById("scheduleModal");
+    const schedFormEl = document.getElementById("schedForm");
+    const schedDayEl = document.getElementById("schedDay");
+    const schedStartEl = document.getElementById("schedStart");
+    const schedEndEl = document.getElementById("schedEnd");
+    const schedTypeEl = document.getElementById("schedType");
+    const schedNoteEl = document.getElementById("schedNote");
+    const btnSchedSubmit = document.getElementById("btnSchedSubmit");
+    const btnSchedCancelEdit = document.getElementById("btnSchedCancelEdit");
+
+    function resetSchedForm() {
+      editingSessionId = null;
+      btnSchedSubmit.textContent = "+ Add";
+      btnSchedCancelEdit.style.display = "none";
+      schedNoteEl.value = "";
+    }
+
+    function renderWeekGrid() {
+      const grid = document.getElementById("weekGrid");
+      grid.innerHTML = "";
+      for (let d = 0; d < 7; d++) {
+        const items = schedule
+          .filter(s => s.day === d)
+          .slice()
+          .sort((a, b) => a.start.localeCompare(b.start));
+
+        const col = document.createElement("div");
+        col.className = "day-col";
+        col.innerHTML = `
+          <div class="day-col-head">
+            <span>${DAY_NAMES[d]}</span>
+            <span class="day-count">${items.length || ""}</span>
+          </div>
+          <div class="day-list"></div>
+          <button class="day-add-btn" type="button" data-add-day="${d}">+ Add</button>
+        `;
+
+        const listEl = col.querySelector(".day-list");
+        items.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "sched-item";
+          card.dataset.type = item.type;
+
+          const top = document.createElement("div");
+          top.className = "sched-item-top";
+
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "sched-time";
+          timeSpan.textContent = `${item.start}–${item.end}`;
+
+          const btns = document.createElement("div");
+          btns.className = "sched-item-btns";
+
+          const editBtn = document.createElement("button");
+          editBtn.className = "sched-icon-btn";
+          editBtn.type = "button";
+          editBtn.title = "Edit";
+          editBtn.textContent = "✎";
+          editBtn.addEventListener("click", () => {
+            editingSessionId = item.id;
+            schedDayEl.value = String(item.day);
+            schedStartEl.value = item.start;
+            schedEndEl.value = item.end;
+            schedTypeEl.value = item.type;
+            schedNoteEl.value = item.note || "";
+            btnSchedSubmit.textContent = "Save";
+            btnSchedCancelEdit.style.display = "";
+            schedStartEl.focus();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "sched-icon-btn";
+          delBtn.type = "button";
+          delBtn.title = "Delete";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            schedule = schedule.filter(s => s.id !== item.id);
+            if (editingSessionId === item.id) resetSchedForm();
+            renderWeekGrid();
+            syncTutorCardFromSchedule();
+            persistState();
+          });
+
+          btns.appendChild(editBtn);
+          btns.appendChild(delBtn);
+          top.appendChild(timeSpan);
+          top.appendChild(btns);
+          card.appendChild(top);
+
+          const typeDiv = document.createElement("div");
+          typeDiv.className = "sched-item-type";
+          typeDiv.textContent = TYPE_META[item.type].label;
+          card.appendChild(typeDiv);
+
+          if (item.note) {
+            const noteDiv = document.createElement("div");
+            noteDiv.className = "sched-item-note";
+            noteDiv.textContent = item.note;
+            card.appendChild(noteDiv);
+          }
+
+          listEl.appendChild(card);
+        });
+
+        col.querySelector(".day-add-btn").addEventListener("click", () => {
+          resetSchedForm();
+          schedDayEl.value = String(d);
+          schedStartEl.focus();
+        });
+
+        grid.appendChild(col);
+      }
+    }
+
+    function openScheduleModal() {
+      closeAllDropdowns();
+      renderWeekGrid();
+      scheduleModalEl.classList.add("open");
+    }
+
+    function closeScheduleModal() {
+      scheduleModalEl.classList.remove("open");
+      resetSchedForm();
+    }
+
+    document.getElementById("btnSchedule").addEventListener("click", openScheduleModal);
+    document.getElementById("btnCloseSchedule").addEventListener("click", closeScheduleModal);
+    scheduleModalEl.addEventListener("click", (e) => {
+      if (e.target === scheduleModalEl) closeScheduleModal();
+    });
+
+    btnSchedCancelEdit.addEventListener("click", resetSchedForm);
+
+    schedFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const day = Number(schedDayEl.value);
+      const start = schedStartEl.value || "10:00";
+      const end = schedEndEl.value || "11:00";
+      const type = schedTypeEl.value;
+      const note = schedNoteEl.value.trim();
+
+      if (editingSessionId) {
+        const idx = schedule.findIndex(s => s.id === editingSessionId);
+        if (idx !== -1) {
+          schedule[idx] = { ...schedule[idx], day, start, end, type, note };
+        }
+      } else {
+        schedule.push({
+          id: `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          day,
+          start,
+          end,
+          type,
+          note
+        });
+      }
+
+      resetSchedForm();
+      renderWeekGrid();
+      syncTutorCardFromSchedule();
+      persistState();
+    });
+
+    document.getElementById("btnSchedReset").addEventListener("click", () => {
+      schedule = DEFAULT_SCHEDULE.map(s => ({ ...s }));
+      resetSchedForm();
+      renderWeekGrid();
+      syncTutorCardFromSchedule();
+      persistState();
+    });
+
+    // Homework / Miro Modal Logic
+    const homeworkModalEl = document.getElementById("homeworkModal");
+    const miroUrlInputEl = document.getElementById("miroUrlInput");
+    const hwUrlErrorEl = document.getElementById("hwUrlError");
+    const miroFrameEl = document.getElementById("miroFrame");
+    const btnHwChangeUrl = document.getElementById("btnHwChangeUrl");
+    const btnHwReload = document.getElementById("btnHwReload");
+    const btnHwOpenExt = document.getElementById("btnHwOpenExt");
+    const btnHwCancelSetup = document.getElementById("btnHwCancelSetup");
+
+    function parseMiroUrl(raw) {
+      let val = (raw || "").trim();
+      const iframeSrc = val.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+      if (iframeSrc) val = iframeSrc[1].trim();
+      if (!/^https?:\/\//i.test(val)) return null;
+      const miroMatch = val.match(/^https?:\/\/(?:www\.)?miro\.com\/app\/(?:board|live-embed)\/([A-Za-z0-9_=-]+)/i);
+      if (miroMatch) {
+        const id = miroMatch[1];
+        return {
+          boardUrl: `https://miro.com/app/board/${id}/`,
+          embedUrl: `https://miro.com/app/live-embed/${id}/`
+        };
+      }
+      return { boardUrl: val, embedUrl: val };
+    }
+
+    function showHomeworkSetup() {
+      homeworkModalEl.classList.remove("embed-open");
+      hwUrlErrorEl.classList.remove("visible");
+      miroUrlInputEl.value = miroUrl || "";
+      btnHwChangeUrl.style.display = "none";
+      btnHwReload.style.display = "none";
+      btnHwOpenExt.style.display = "none";
+      btnHwCancelSetup.style.display = parseMiroUrl(miroUrl) ? "" : "none";
+      homeworkModalEl.classList.add("open");
+      setTimeout(() => miroUrlInputEl.focus(), 20);
+    }
+
+    function openHomeworkBoard() {
+      const parsed = parseMiroUrl(miroUrl);
+      if (!parsed) {
+        showHomeworkSetup();
+        return;
+      }
+      if (inObsidian && window.parent !== window) {
+        homeworkModalEl.classList.remove("open");
+        window.parent.postMessage({
+          type: "atlas:miro-open",
+          boardUrl: parsed.boardUrl,
+          embedUrl: parsed.embedUrl
+        }, "*");
+        return;
+      }
+      miroFrameEl.src = parsed.embedUrl;
+      btnHwChangeUrl.style.display = "";
+      btnHwReload.style.display = "";
+      btnHwOpenExt.style.display = "";
+      homeworkModalEl.classList.add("embed-open", "open");
+    }
+
+    function closeHomeworkModal() {
+      homeworkModalEl.classList.remove("open");
+    }
+
+    document.getElementById("btnHomework").addEventListener("click", () => {
+      closeAllDropdowns();
+      openHomeworkBoard();
+    });
+    document.getElementById("btnCloseHomework").addEventListener("click", closeHomeworkModal);
+    homeworkModalEl.addEventListener("click", (e) => {
+      if (e.target === homeworkModalEl) closeHomeworkModal();
+    });
+
+    btnHwChangeUrl.addEventListener("click", showHomeworkSetup);
+    btnHwCancelSetup.addEventListener("click", () => {
+      if (parseMiroUrl(miroUrl)) openHomeworkBoard();
+      else closeHomeworkModal();
+    });
+    btnHwReload.addEventListener("click", () => {
+      if (miroFrameEl.src) miroFrameEl.src = miroFrameEl.src;
+    });
+    btnHwOpenExt.addEventListener("click", () => {
+      const parsed = parseMiroUrl(miroUrl);
+      if (!parsed) return;
+      if (inObsidian && window.parent !== window) {
+        window.parent.postMessage({ type: "atlas:open-external", url: parsed.boardUrl }, "*");
+      } else {
+        window.open(parsed.boardUrl, "_blank", "noopener");
+      }
+    });
+
+    function saveMiroLink() {
+      const parsed = parseMiroUrl(miroUrlInputEl.value);
+      if (!parsed) {
+        hwUrlErrorEl.classList.add("visible");
+        return;
+      }
+      hwUrlErrorEl.classList.remove("visible");
+      miroUrl = parsed.boardUrl;
+      persistState();
+      openHomeworkBoard();
+    }
+
+    document.getElementById("btnHwSaveUrl").addEventListener("click", saveMiroLink);
+    miroUrlInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveMiroLink();
+      }
+    });
+
+    window.addEventListener("message", (ev) => {
+      if (ev.source !== window.parent) return;
+      const msg = ev.data;
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "atlas:state") {
+        inObsidian = true;
+        applyLoadedState(msg.state);
+        syncTutorCardFromSchedule();
+        if (scheduleModalEl.classList.contains("open")) renderWeekGrid();
+      } else if (msg.type === "atlas:miro-edit") {
+        showHomeworkSetup();
+      }
+    });
+
+    applyLoadedState(loadLocalState());
+    syncTutorCardFromSchedule(false);
+    syncMenuUI();
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "atlas:init" }, "*");
+    }
+
+    function renderInspector(nodeId) {
+      const box = document.getElementById("inspector");
+      if (!nodeId) {
+        box.classList.remove("open");
+        return;
+      }
+
+      const n = nodeMap[nodeId];
+      const incoming = EDGES.filter(e => e.to === nodeId);
+      const outgoing = EDGES.filter(e => e.from === nodeId);
+
+      const renderChips = (list, dir) => {
+        if (!list.length) return `<div style="font-size:12px;color:var(--muted);">None</div>`;
+        return `<div class="conn-chips">${list.map(e => {
+          const otherId = dir === "in" ? e.from : e.to;
+          const other = nodeMap[otherId];
+          const arrow = dir === "in" ? "←" : "→";
+          return `
+            <button class="chip" data-jump="${otherId}">
+              <span style="display:flex;align-items:center;gap:7px;">
+                <span class="flow-dot" style="background:${FLOW_COLORS[e.flow]};"></span>
+                <span>${arrow} ${other.title}</span>
+              </span>
+              <small>${e.label}</small>
+            </button>`;
+        }).join("")}</div>`;
+      };
+
+      box.innerHTML = `
+        <div class="insp-header-row">
+          <div>
+            <div class="insp-title">${n.title}</div>
+            <div class="insp-sub">${n.tag}</div>
+          </div>
+          <button class="insp-close" id="btnCloseInspector" title="Close (Esc)">✕</button>
+        </div>
+        <div class="insp-section">
+          <h4>Stage Details</h4>
+          <ul class="insp-list">${n.details.map(d => `<li>${d}</li>`).join("")}</ul>
+        </div>
+        <div class="insp-section">
+          <h4>Incoming (${incoming.length})</h4>
+          ${renderChips(incoming, "in")}
+        </div>
+        <div class="insp-section">
+          <h4>Outgoing (${outgoing.length})</h4>
+          ${renderChips(outgoing, "out")}
+        </div>
+      `;
+
+      box.classList.add("open");
+
+      document.getElementById("btnCloseInspector").addEventListener("click", () => {
+        selectedNodeId = null;
+        renderInspector(null);
+        applyHighlight();
+      });
+
+      box.querySelectorAll(".chip[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedNodeId = btn.dataset.jump;
+          renderInspector(selectedNodeId);
+          applyHighlight();
+        });
+      });
+    }
+
+    // Dynamic SVG Routing
+    function getBox(el, containerRect) {
+      const r = el.getBoundingClientRect();
+      return {
+        left: r.left - containerRect.left,
+        right: r.right - containerRect.left,
+        top: r.top - containerRect.top,
+        bottom: r.bottom - containerRect.top,
+        width: r.width,
+        height: r.height,
+        cx: (r.left + r.right) / 2 - containerRect.left,
+        cy: (r.top + r.bottom) / 2 - containerRect.top
+      };
+    }
+
+    function drawEdges() {
+      const container = stageEl;
+      const svg = document.getElementById("arrows");
+      container.style.transform = "none";
+      const cRect = container.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${container.offsetWidth} ${container.offsetHeight}`);
+      svg.innerHTML = "";
+
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      Object.entries(FLOW_COLORS).forEach(([flow, color]) => {
+        const marker = document.createElementNS("http://www.w3.org/2000/svg", "marker");
+        marker.setAttribute("id", `arrow-${flow}`);
+        marker.setAttribute("viewBox", "0 0 10 10");
+        marker.setAttribute("refX", "8.5");
+        marker.setAttribute("refY", "5");
+        marker.setAttribute("markerWidth", "6.5");
+        marker.setAttribute("markerHeight", "6.5");
+        marker.setAttribute("orient", "auto-start-reverse");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M 0 1.5 L 9 5 L 0 8.5 z");
+        path.setAttribute("fill", color);
+        marker.appendChild(path);
+        defs.appendChild(marker);
+      });
+      svg.appendChild(defs);
+
+      const boxes = {};
+      NODES.forEach(n => {
+        boxes[n.id] = getBox(document.getElementById(`node-${n.id}`), cRect);
+      });
+
+      const col2Right = Math.max(boxes.claude.right, boxes.notebooklm.right, boxes.chatgpt_voice.right);
+      const col3Left = Math.min(boxes.reading.left, boxes.listening.left, boxes.writing.left, boxes.speaking.left);
+      const col23Mid = (col2Right + col3Left) / 2;
+      const gridTop = Math.min(boxes.tutor.top, boxes.claude.top, boxes.reading.top, boxes.ai_check.top);
+      const gridBottom = Math.max(...Object.values(boxes).map(b => b.bottom));
+      const col01Bottom = Math.max(boxes.grammar.bottom, boxes.chatgpt_voice.bottom);
+      const by0 = Math.max(col01Bottom + 16, gridBottom - 36);
+      const by1 = by0 + 25;
+      const by2 = Math.max(gridBottom + 14, by1 + 25);
+      const by3 = by2 + 25;
+
+      // Spread ports on right/left sides of direct adjacent edges
+      const directOut = {};
+      const directIn = {};
+      EDGES.filter(e => e.route === "direct").forEach(e => {
+        (directOut[e.from] ||= []).push(e.id);
+        (directIn[e.to] ||= []).push(e.id);
+      });
+
+      const portOffset = (list, id, span) => {
+        if (!list || list.length <= 1) return 0;
+        const idx = list.indexOf(id);
+        return ((idx / (list.length - 1)) - 0.5) * span;
+      };
+
+      const cubicAt = (p0, p1, p2, p3, t) => {
+        const mt = 1 - t;
+        return {
+          x: mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x,
+          y: mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y
+        };
+      };
+
+      const placedLabels = [];
+
+      function resolveLabelCollisions() {
+        placedLabels.sort((a, b) => a.y - b.y || a.x - b.x);
+        for (let i = 0; i < placedLabels.length; i++) {
+          const cur = placedLabels[i];
+          let moved = true;
+          let guard = 0;
+          while (moved && guard < 12) {
+            moved = false;
+            guard++;
+            for (let j = 0; j < i; j++) {
+              const prev = placedLabels[j];
+              const ox = Math.abs(cur.x - prev.x) < (cur.w + prev.w) / 2 + 8;
+              const oy = Math.abs(cur.y - prev.y) < (cur.h + prev.h) / 2 + 6;
+              if (ox && oy) {
+                cur.y = prev.y + (prev.h + cur.h) / 2 + 8;
+                moved = true;
+              }
+            }
+          }
+          cur.rect.setAttribute("y", cur.y - cur.h / 2);
+          cur.text.setAttribute("y", cur.y);
+        }
+      }
+
+      EDGES.forEach(e => {
+        const a = boxes[e.from];
+        const b = boxes[e.to];
+        let d = "";
+        let lx = 0, ly = 0;
+
+        if (e.route === "vertical") {
+          const x = (a.cx + b.cx) / 2;
+          const y1 = a.bottom + 2;
+          const y2 = b.top - 4;
+          d = `M ${x} ${y1} L ${x} ${y2}`;
+          lx = x;
+          ly = (y1 + y2) / 2;
+        } else if (e.route === "direct") {
+          const x1 = a.right + 2;
+          const y1 = a.cy + portOffset(directOut[e.from], e.id, Math.min(72, a.height * 0.58));
+          const x2 = b.left - 4;
+          const y2 = b.cy + portOffset(directIn[e.to], e.id, Math.min(72, b.height * 0.58));
+          const dx = (x2 - x1) * 0.48;
+          const p0 = { x: x1, y: y1 }, p1 = { x: x1 + dx, y: y1 }, p2 = { x: x2 - dx, y: y2 }, p3 = { x: x2, y: y2 };
+          d = `M ${p0.x} ${p0.y} C ${p1.x} ${p1.y}, ${p2.x} ${p2.y}, ${p3.x} ${p3.y}`;
+          const pt = cubicAt(p0, p1, p2, p3, e.t ?? 0.5);
+          lx = pt.x;
+          ly = pt.y;
+        } else if (e.route === "left-outer") {
+          const gx = e.lane === 0 ? 42 : 66;
+          const y1 = e.lane === 0 ? (a.cy - 10) : (a.cy - 28);
+          const y2 = e.lane === 0 ? b.cy : (b.cy + 14);
+          d = `M ${a.left - 2} ${y1} L ${gx + 10} ${y1} Q ${gx} ${y1} ${gx} ${y1 + (y2 > y1 ? 10 : -10)} L ${gx} ${y2 - (y2 > y1 ? 10 : -10)} Q ${gx} ${y2} ${gx + 10} ${y2} L ${b.left - 4} ${y2}`;
+          lx = gx + 38;
+          ly = e.lane === 0 ? (y1 + y2) / 2 + 24 : (y1 + y2) / 2 - 24;
+        } else if (e.route === "top-outer") {
+          const ty = gridTop - 44;
+          const r = 8;
+          const x1 = a.cx;
+          const x2 = b.cx;
+          d = `M ${x1} ${a.top - 2} L ${x1} ${ty + r} Q ${x1} ${ty} ${x1 + r} ${ty} L ${x2 - r} ${ty} Q ${x2} ${ty} ${x2} ${ty + r} L ${x2} ${b.top - 4}`;
+          lx = (x1 + x2) / 2;
+          ly = ty;
+        } else if (e.route === "top-to-col23") {
+          const ty = gridTop - 18;
+          const r = 7;
+          const x1 = a.cx + 38;
+          const gx = col23Mid - 34;
+          const y2 = b.cy - 22;
+          d = `M ${x1} ${a.top - 2} L ${x1} ${ty + r} Q ${x1} ${ty} ${x1 + r} ${ty} L ${gx - r} ${ty} Q ${gx} ${ty} ${gx} ${ty + r} L ${gx} ${y2 - 10} Q ${gx} ${y2} ${gx + 10} ${y2} L ${b.left - 4} ${y2}`;
+          lx = (x1 + gx) / 2 + 40;
+          ly = ty;
+        } else if (e.route === "bottom-via-col23-to-left") {
+          const gx = col23Mid + (e.lane === 0 ? 18 : 38);
+          const by = e.lane === 0 ? by0 : by1;
+          const lgx = e.lane === 0 ? 134 : 114;
+          const x1 = a.left - 2;
+          const y1 = a.cy + 18;
+          const y2 = b.cy + (e.lane === 0 ? -6 : 16);
+          d = `M ${x1} ${y1} L ${gx + 10} ${y1} Q ${gx} ${y1} ${gx} ${y1 + 10} L ${gx} ${by - 10} Q ${gx} ${by} ${gx - 10} ${by} L ${lgx + 10} ${by} Q ${lgx} ${by} ${lgx} ${by - 10} L ${lgx} ${y2 + 10} Q ${lgx} ${y2} ${lgx + 10} ${y2} L ${b.left - 4} ${y2}`;
+          lx = (gx + lgx) / 2 + (e.lane === 0 ? -40 : 40);
+          ly = by;
+        } else if (e.route === "bottom-to-left") {
+          const by = e.lane === 2 ? by2 : by3;
+          const gx = e.lane === 2 ? 90 : 18;
+          const x1 = a.cx + (e.lane === 2 ? -24 : 24);
+          const y2 = e.lane === 2 ? (b.cy + 38) : (b.cy - 24);
+          d = `M ${x1} ${a.bottom + 2} L ${x1} ${by - 10} Q ${x1} ${by} ${x1 - 10} ${by} L ${gx + 10} ${by} Q ${gx} ${by} ${gx} ${by - 10} L ${gx} ${y2 + 10} Q ${gx} ${y2} ${gx + 10} ${y2} L ${b.left - 4} ${y2}`;
+          lx = (x1 + gx) / 2;
+          ly = by;
+        }
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "edge-group");
+        g.setAttribute("data-id", e.id);
+        g.setAttribute("data-flow", e.flow);
+        g.style.color = FLOW_COLORS[e.flow];
+
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("class", "edge-path");
+        p.setAttribute("d", d);
+        p.setAttribute("stroke", FLOW_COLORS[e.flow]);
+        if (e.flow === "feedback") p.setAttribute("stroke-dasharray", "6 4");
+        p.setAttribute("marker-end", `url(#arrow-${e.flow})`);
+        g.appendChild(p);
+
+        if (e.label) {
+          const w = e.label.length * 6.3 + 14;
+          const h = 18;
+          const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          rect.setAttribute("class", "edge-label-bg");
+          rect.setAttribute("x", lx - w / 2);
+          rect.setAttribute("y", ly - h / 2);
+          rect.setAttribute("width", w);
+          rect.setAttribute("height", h);
+
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("class", "edge-label-text");
+          text.setAttribute("x", lx);
+          text.setAttribute("y", ly);
+          text.textContent = e.label;
+
+          g.appendChild(rect);
+          g.appendChild(text);
+          placedLabels.push({ x: lx, y: ly, w, h, rect, text });
+        }
+
+        svg.appendChild(g);
+      });
+
+      resolveLabelCollisions();
+      applyHighlight();
+      applyTransform();
+    }
+
+    function applyHighlight() {
+      const focusNode = hoveredNodeId || selectedNodeId;
+      const sc = activeScenario ? SCENARIOS[activeScenario] : null;
+
+      const activeEdgeIds = new Set();
+      const activeNodeIds = new Set();
+
+      if (sc) {
+        sc.nodes.forEach(id => activeNodeIds.add(id));
+        sc.edges.forEach(id => activeEdgeIds.add(id));
+      } else if (focusNode) {
+        activeNodeIds.add(focusNode);
+        EDGES.forEach(e => {
+          if (e.from === focusNode || e.to === focusNode) {
+            if (activeFlow === "all" || e.flow === activeFlow) {
+              activeEdgeIds.add(e.id);
+              activeNodeIds.add(e.from);
+              activeNodeIds.add(e.to);
+            }
+          }
+        });
+      } else if (activeFlow !== "all") {
+        EDGES.forEach(e => {
+          if (e.flow === activeFlow) {
+            activeEdgeIds.add(e.id);
+            activeNodeIds.add(e.from);
+            activeNodeIds.add(e.to);
+          }
+        });
+      }
+
+      const filtering = Boolean(sc || focusNode || activeFlow !== "all");
+
+      document.querySelectorAll(".card").forEach(card => {
+        const id = card.dataset.id;
+        card.classList.toggle("selected", id === selectedNodeId);
+        card.classList.toggle("dimmed", filtering && !activeNodeIds.has(id));
+      });
+
+      document.querySelectorAll(".edge-group").forEach(g => {
+        const id = g.dataset.id;
+        const isOn = !filtering || activeEdgeIds.has(id);
+        g.classList.toggle("dimmed", filtering && !isOn);
+        g.classList.toggle("highlighted", filtering && isOn);
+        g.classList.toggle("animated", Boolean((sc || focusNode) && isOn));
+      });
+    }
+
+    function initLayout() {
+      drawEdges();
+      fitToScreen();
+    }
+
+    renderInspector(null);
+    window.addEventListener("load", initLayout);
+    window.addEventListener("resize", initLayout);
+    if (document.readyState === "complete") initLayout();
+    requestAnimationFrame(initLayout);
+
+    if (typeof ResizeObserver !== "undefined") {
+      let lastW = 0;
+      let lastH = 0;
+      new ResizeObserver(() => {
+        const w = viewportEl.clientWidth;
+        const h = viewportEl.clientHeight;
+        if (w > 0 && h > 0 && (w !== lastW || h !== lastH)) {
+          lastW = w;
+          lastH = h;
+          initLayout();
+        }
+      }).observe(viewportEl);
+    }
+
+    // Browser Password Gate (bypassed automatically inside Obsidian iframe)
+    const AUTH_HASH = "493e5a0a8eccd3005af665760cbe4c421a24b2e55b7e485afdc65091b4fe5e42";
+    const AUTH_SESSION_KEY = "atlas_english_auth_v1";
+
+    function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const bitLen = bytes.length * 8;
+      const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+      const buf = new Uint8Array(padLen);
+      buf.set(bytes);
+      buf[bytes.length] = 0x80;
+      const view = new DataView(buf.buffer);
+      view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+      view.setUint32(padLen - 4, bitLen >>> 0, false);
+
+      const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+      let H0 = 0x6a09e667, H1 = 0xbb67ae85, H2 = 0x3c6ef372, H3 = 0xa54ff53a;
+      let H4 = 0x510e527f, H5 = 0x9b05688c, H6 = 0x1f83d9ab, H7 = 0x5be0cd19;
+      const W = new Uint32Array(64);
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+      for (let off = 0; off < padLen; off += 64) {
+        for (let i = 0; i < 16; i++) W[i] = view.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+          const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+          W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+        }
+        let a = H0, b = H1, c = H2, d = H3, e = H4, f = H5, g = H6, h = H7;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const temp1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        H0 = (H0 + a) >>> 0; H1 = (H1 + b) >>> 0; H2 = (H2 + c) >>> 0; H3 = (H3 + d) >>> 0;
+        H4 = (H4 + e) >>> 0; H5 = (H5 + f) >>> 0; H6 = (H6 + g) >>> 0; H7 = (H7 + h) >>> 0;
+      }
+      return [H0, H1, H2, H3, H4, H5, H6, H7].map(x => x.toString(16).padStart(8, "0")).join("");
+    }
+
+    (function initAuthGate() {
+      const gateEl = document.getElementById("authGate");
+      const cardEl = document.getElementById("authCard");
+      const formEl = document.getElementById("authForm");
+      const inputEl = document.getElementById("authInput");
+      const eyeEl = document.getElementById("authToggleEye");
+      const errEl = document.getElementById("authError");
+      const statusEl = document.getElementById("authStatus");
+
+      let alreadyAuthed = false;
+      try {
+        alreadyAuthed = sessionStorage.getItem(AUTH_SESSION_KEY) === AUTH_HASH;
+      } catch {}
+
+      if (window.parent !== window || alreadyAuthed) {
+        gateEl.classList.add("hidden");
+        return;
+      }
+
+      setTimeout(() => inputEl.focus(), 30);
+
+      eyeEl.addEventListener("click", () => {
+        const show = inputEl.type === "password";
+        inputEl.type = show ? "text" : "password";
+        eyeEl.textContent = show ? "🙈" : "👁";
+        inputEl.focus();
+      });
+
+      let isVerifying = false;
+      formEl.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        if (isVerifying) return;
+        const digest = sha256Hex(inputEl.value);
+        if (digest !== AUTH_HASH) {
+          errEl.classList.add("visible");
+          cardEl.classList.remove("shake");
+          void cardEl.offsetWidth;
+          cardEl.classList.add("shake");
+          inputEl.select();
+          return;
+        }
+
+        isVerifying = true;
+        errEl.classList.remove("visible");
+        try {
+          sessionStorage.setItem(AUTH_SESSION_KEY, AUTH_HASH);
+        } catch {}
+
+        cardEl.classList.add("verifying");
+        statusEl.textContent = "Verifying access...";
+
+        setTimeout(() => {
+          statusEl.textContent = "Loading workspace...";
+        }, 380);
+
+        setTimeout(() => {
+          cardEl.classList.add("granted");
+          statusEl.textContent = "Access granted";
+        }, 880);
+
+        setTimeout(() => {
+          gateEl.classList.add("unlocking");
+          initLayout();
+        }, 1220);
+
+        setTimeout(() => {
+          gateEl.classList.add("hidden");
+        }, 1660);
+      });
+    })();
+  </script>
+</body>
+</html>
